@@ -1,15 +1,22 @@
 import { useState, useEffect, useRef } from 'react';
 import type { CircleMarker as LeafletCircleMarker } from 'leaflet';
-import { MapContainer, TileLayer, CircleMarker, Popup, useMap, Marker} from 'react-leaflet';
+import { Button } from 'react-bootstrap';
+import {
+  MapContainer,
+  TileLayer,
+  CircleMarker,
+  Popup,
+  useMap,
+  Marker,
+  ZoomControl,
+} from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Place, User } from './types';
-import { LoginForm } from './components/LoginForm';
-import { SignupForm } from './components/SignupForm';
-import { AddPlaceForm } from './components/AddPlaceForm';
 import { MapController } from './components/MapController';
-import { EditPlaceForm } from './components/EditPlaceForm';
-import { DeletePlaceButton } from './components/DeletePlaceButton';
-import { ThemeToggle } from './components/ThemeToggle';
+import { FloatingHeader } from './components/FloatingHeader';
+import { AuthModal } from './components/AuthModal';
+import { PlacesSidebar } from './components/PlacesSidebar';
+import { AddPlaceModal } from './components/AddPlaceModal';
 
 const STORAGE_KEY = 'places_app_user';
 
@@ -33,9 +40,13 @@ const App = () => {
     return saved ? JSON.parse(saved) : null;
   });
 
-
   const [selectedCoords, setSelectedCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [flyToCoords, setFlyToCoords] = useState<{ lat: number; lng: number } | null>(null);
+
+  const [showSidebar, setShowSidebar] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [isPickingLocation, setIsPickingLocation] = useState(false);
 
   const handlePlaceAdded = (newPlace: Place) => {
     setPlaces((prev) => [...prev, newPlace]);
@@ -63,6 +74,8 @@ const App = () => {
   const handleLogout = () => {
     setUser(null);
     setSelectedCoords(null);
+    setShowAddModal(false);
+    setIsPickingLocation(false);
     localStorage.removeItem(STORAGE_KEY);
   };
 
@@ -83,31 +96,67 @@ const App = () => {
   };
 
   return (
-    
-    <>
-    <div style={{ textAlign: 'right' }}>
-      <ThemeToggle />
-    </div>
-      {user ? (
-        <div>
-          <p>
-            Logged in as <strong>{user.Name}</strong> (ID: {user.ID}){' '}
-            <button type="button" onClick={handleLogout}>
-              Log Out
-            </button>
-          </p>
-        </div>
-      ) : (
-        <div>
-          <LoginForm onLogin={handleAuthSuccess} />
-          <SignupForm onSignup={handleAuthSuccess} />
+    <div className="position-relative vh-100 vw-100 overflow-hidden">
+      <FloatingHeader
+        user={user}
+        isSidebarOpen={showSidebar}
+        onOpenSidebar={() => setShowSidebar((prev) => !prev)}
+        onOpenAuth={() => setShowAuthModal(true)}
+        onLogout={handleLogout}
+      />
+
+      {isPickingLocation && (
+        <div
+          className="position-fixed bottom-0 start-50 translate-middle-x mb-4 px-4 py-2 bg-body border rounded-pill shadow d-flex align-items-center gap-3"
+          style={{ zIndex: 1030 }}
+        >
+          <span className="small fw-semibold">
+            <i className="bi bi-cursor-fill text-primary me-2" />
+            Click anywhere on the map to set coordinates
+          </span>
+          <Button
+            size="sm"
+            variant="outline-secondary"
+            className="rounded-pill"
+            onClick={() => {
+              setIsPickingLocation(false);
+              setShowAddModal(true);
+            }}
+          >
+            Cancel
+          </Button>
         </div>
       )}
 
-      <hr />
+      <AuthModal
+        show={showAuthModal}
+        onHide={() => setShowAuthModal(false)}
+        onAuthSuccess={handleAuthSuccess}
+      />
+
+      <PlacesSidebar
+        show={showSidebar}
+        onHide={() => setShowSidebar(false)}
+        places={places}
+        user={user}
+        selectedId={selectedId}
+        editingId={editingId}
+        onSelect={handleSelect}
+        onStartEdit={(id) => setEditingId(id)}
+        onCancelEdit={() => setEditingId(null)}
+        onPlaceSaved={handlePlaceSaved}
+        onPlaceDeleted={handlePlaceDeleted}
+        onOpenAddModal={() => setShowAddModal(true)}
+        onOpenAuthModal={() => setShowAuthModal(true)}
+      />
 
       {user && user.Token && (
-        <AddPlaceForm
+        <AddPlaceModal
+          show={showAddModal}
+          onHide={() => {
+            setShowAddModal(false);
+            setSelectedCoords(null);
+          }}
           user={user}
           selectedCoords={selectedCoords}
           onCoordsChange={setSelectedCoords}
@@ -116,65 +165,28 @@ const App = () => {
             setSelectedCoords(coords);
             setFlyToCoords(coords);
           }}
+          onStartMapPick={() => {
+            setShowAddModal(false);
+            setShowSidebar(false);
+            setIsPickingLocation(true);
+          }}
         />
       )}
 
-      <ul>
-        {places.map((p) => (
-          <li
-              key={p.ID}
-              className={user && p.UserID === user.ID ? 'owned' : undefined}
-              onClick={() => handleSelect(p.ID)}
-              style={{
-                cursor: 'pointer',
-                background: p.ID === selectedId ? 'var(--selected-bg)' : undefined,
-                padding: '4px 8px',
-                ...(p.ID === selectedId && { borderLeftColor: 'var(--accent)' }),
-              }}
-            >
-            {user && editingId === p.ID ? (
-              <EditPlaceForm
-                place={p}
-                user={user}
-                onSaved={handlePlaceSaved}
-                onCancel={() => setEditingId(null)}
-              />
-            ) : (
-              <>
-                {p.Name} ({p.Latitude.toFixed(4)}, {p.Longitude.toFixed(4)})
-                {user && p.UserID === user.ID && p.ID === selectedId && (
-                  <>
-                    {' '}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEditingId(p.ID);
-                      }}
-                    >
-                      Edit
-                    </button>
-                    <DeletePlaceButton
-                      placeId={p.ID}
-                      user={user}
-                      onDeleted={handlePlaceDeleted}
-                    />
-                  </>
-                )}
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-
       <MapContainer
-        style={{ height: '400px' }}
+        className="h-100 w-100"
         center={[62.59, 29.77]}
         zoom={13}
+        zoomControl={false}
       >
+        <ZoomControl position="bottomright" />
         <MapController
           onMapClick={(coords) => {
-            if (user && user.Token) setSelectedCoords(coords);
+            if (user && user.Token) {
+              setSelectedCoords(coords);
+              setIsPickingLocation(false);
+              setShowAddModal(true);
+            }
           }}
           flyToCoords={flyToCoords}
         />
@@ -188,7 +200,7 @@ const App = () => {
             key={p.ID}
             ref={(el) => {
               markerRefs.current[p.ID] = el;
-              }}
+            }}
             center={[p.Latitude, p.Longitude]}
             radius={p.ID === selectedId ? 14 : 8}
             pathOptions={{ color: p.ID === selectedId ? '#e11d48' : '#2563eb' }}
@@ -203,11 +215,13 @@ const App = () => {
 
         {selectedCoords && (
           <Marker position={[selectedCoords.lat, selectedCoords.lng]}>
-            <Popup>New place ({selectedCoords.lat.toFixed(4)}, {selectedCoords.lng.toFixed(4)})</Popup>
+            <Popup>
+              New place ({selectedCoords.lat.toFixed(4)}, {selectedCoords.lng.toFixed(4)})
+            </Popup>
           </Marker>
         )}
       </MapContainer>
-    </>
+    </div>
   );
 };
 
