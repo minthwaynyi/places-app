@@ -1,15 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
-import type { CircleMarker as LeafletCircleMarker } from 'leaflet';
+import L from 'leaflet';
+import type { Marker as LeafletMarker } from 'leaflet';
 import { Button } from 'react-bootstrap';
 import {
   MapContainer,
   TileLayer,
-  CircleMarker,
+ 
   Popup,
   useMap,
   Marker,
   ZoomControl,
 } from 'react-leaflet';
+import MarkerClusterGroup from 'react-leaflet-cluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import 'leaflet/dist/leaflet.css';
 import type { Place, User } from './types';
 import { MapController } from './components/MapController';
@@ -19,6 +23,17 @@ import { PlacesSidebar } from './components/PlacesSidebar';
 import { AddPlaceModal } from './components/AddPlaceModal';
 
 const STORAGE_KEY = 'places_app_user';
+
+
+
+const makeIcon = (selected: boolean) =>
+  L.divIcon({
+    className: '',
+    html: `<div class="place-dot${selected ? ' selected' : ''}"></div>`,
+    iconSize: selected ? [28, 28] : [16, 16],
+    iconAnchor: selected ? [14, 14] : [8, 8],
+    popupAnchor: [0, selected ? -14 : -8],
+  });
 
 const FlyTo = ({ place }: { place?: Place }) => {
   const map = useMap();
@@ -32,13 +47,15 @@ const FlyTo = ({ place }: { place?: Place }) => {
 
 const App = () => {
   const [places, setPlaces] = useState<Place[]>([]);
-  const markerRefs = useRef<Record<number, LeafletCircleMarker | null>>({});
+  const markerRefs = useRef<Record<number, LeafletMarker | null>>({});
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [user, setUser] = useState<User | null>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : null;
   });
+  const clusterRef = useRef<any>(null);
+
 
   const [selectedCoords, setSelectedCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [flyToCoords, setFlyToCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -82,7 +99,10 @@ const App = () => {
   const handleSelect = (id: number) => {
     setSelectedId(id);
     if (editingId !== id) setEditingId(null);
-    markerRefs.current[id]?.openPopup();
+    const marker = markerRefs.current[id];
+    if (marker && clusterRef.current) {
+      clusterRef.current.zoomToShowLayer(marker, () => marker.openPopup());
+    }
   };
 
   const handlePlaceSaved = (id: number, name: string) => {
@@ -195,23 +215,25 @@ const App = () => {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <FlyTo place={places.find((p) => p.ID === selectedId)} />
-        {places.map((p) => (
-          <CircleMarker
-            key={p.ID}
-            ref={(el) => {
-              markerRefs.current[p.ID] = el;
-            }}
-            center={[p.Latitude, p.Longitude]}
-            radius={p.ID === selectedId ? 14 : 8}
-            pathOptions={{ color: p.ID === selectedId ? '#e11d48' : '#2563eb' }}
-            eventHandlers={{
-              click: () => handleSelect(p.ID),
-              popupclose: () => setSelectedId((cur) => (cur === p.ID ? null : cur)),
-            }}
-          >
-            <Popup>{p.Name}</Popup>
-          </CircleMarker>
-        ))}
+          
+        <MarkerClusterGroup ref={clusterRef} chunkedLoading maxClusterRadius={40} disableClusteringAtZoom={16}>
+          {places.map((p) => (
+            <Marker
+              key={p.ID}
+              position={[p.Latitude, p.Longitude]}
+              icon={makeIcon(p.ID === selectedId)}
+              ref={(el) => {
+                markerRefs.current[p.ID] = el;
+              }}
+              eventHandlers={{
+                click: () => handleSelect(p.ID),
+                popupclose: () => setSelectedId((cur) => (cur === p.ID ? null : cur)),
+              }}
+            >
+              <Popup>{p.Name}</Popup>
+            </Marker>
+          ))}
+        </MarkerClusterGroup>
 
         {selectedCoords && (
           <Marker position={[selectedCoords.lat, selectedCoords.lng]}>
