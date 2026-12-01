@@ -1,3 +1,4 @@
+import { Button } from 'react-bootstrap';
 import type { User } from '../types';
 
 type DeletePlaceButtonProps = {
@@ -32,8 +33,14 @@ export const DeletePlaceButton = ({
   };
 
   return (
-    <button type="button" onClick={handleClick}>
-      Delete
-    </button>
+    <Button
+      variant="outline-danger"
+      size="sm"
+      onClick={handleClick}
+      aria-label="Delete place"
+      title="Delete"
+    >
+      <i className="bi bi-trash" />
+    </Button>
   );
 };

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Button } from 'react-bootstrap';
 
 type Theme = 'light' | 'dark';
 
@@ -16,31 +17,34 @@ export const ThemeToggle = () => {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.bsTheme = theme;
   }, [theme]);
 
   useEffect(() => {
-  const mq = window.matchMedia('(prefers-color-scheme: dark)');
-  const onChange = () => {
-    if (!localStorage.getItem(THEME_KEY)) setTheme(getSystemTheme());
-  };
-  mq.addEventListener('change', onChange);
-  return () => mq.removeEventListener('change', onChange);
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => {
+      if (!localStorage.getItem(THEME_KEY)) setTheme(getSystemTheme());
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
   const toggle = () => {
-  const next: Theme = theme === 'light' ? 'dark' : 'light';
-  setTheme(next);
-  localStorage.setItem(THEME_KEY, next);
+    const next: Theme = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    localStorage.setItem(THEME_KEY, next);
   };
-  
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="outline-secondary"
+      className="rounded-circle d-flex align-items-center justify-content-center"
+      style={{ width: '40px', height: '40px' }}
       onClick={toggle}
+      aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+      title={theme === 'light' ? 'Dark mode' : 'Light mode'}
     >
-      {theme === 'light' ? 'Dark mode' : 'Light mode'}
-    </button>
+      <i className={theme === 'light' ? 'bi bi-moon-fill' : 'bi bi-sun-fill'} />
+    </Button>
   );
 };

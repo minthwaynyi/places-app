@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type SubmitEvent } from 'react';
+import { Form, InputGroup, Button } from 'react-bootstrap';
 import type { Place, User } from '../types';
 
 type EditPlaceFormProps = {
@@ -16,7 +17,7 @@ export const EditPlaceForm = ({
 }: EditPlaceFormProps) => {
   const [name, setName] = useState(place.Name);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim()) return;
 
@@ -48,16 +49,21 @@ export const EditPlaceForm = ({
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      onClick={(e) => e.stopPropagation()}
-      style={{ display: 'inline' }}
-    >
-      <input value={name} onChange={(e) => setName(e.target.value)} required />
-      <button type="submit">Save</button>
-      <button type="button" onClick={onCancel}>
-        Cancel
-      </button>
-    </form>
+    <Form onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()}>
+      <InputGroup size="sm">
+        <Form.Control
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoFocus
+          required
+        />
+        <Button type="submit" variant="success" title="Save">
+          <i className="bi bi-check-lg" />
+        </Button>
+        <Button type="button" variant="outline-secondary" onClick={onCancel} title="Cancel">
+          <i className="bi bi-x-lg" />
+        </Button>
+      </InputGroup>
+    </Form>
   );
 };
