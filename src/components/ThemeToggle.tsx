@@ -10,7 +10,7 @@ const getSystemTheme = (): Theme =>
 
 const getInitialTheme = (): Theme => {
   const saved = localStorage.getItem(THEME_KEY);
-  return saved === 'light' || saved === 'dark' ? saved : getSystemTheme();
+  return saved === 'light' || saved === 'dark' ? saved : getSystemTheme(); //
 };
 
 export const ThemeToggle = () => {
@@ -22,9 +22,9 @@ export const ThemeToggle = () => {
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => {
-      if (!localStorage.getItem(THEME_KEY)) setTheme(getSystemTheme());
-    };
+    const onChange = () => {//
+      if (!localStorage.getItem(THEME_KEY)) setTheme(getSystemTheme());//
+    };//
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);

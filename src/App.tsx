@@ -26,21 +26,21 @@ const STORAGE_KEY = 'places_app_user';
 
 
 
-const makeIcon = (selected: boolean) =>
+const makeIcon = (selected: boolean) => //
   L.divIcon({
     className: '',
     html: `<div class="place-dot${selected ? ' selected' : ''}"></div>`,
     iconSize: selected ? [28, 28] : [16, 16],
     iconAnchor: selected ? [14, 14] : [8, 8],
     popupAnchor: [0, selected ? -14 : -8],
-  });
+  }); //
 
 const FlyTo = ({ place }: { place?: Place }) => {
   const map = useMap();
   const lat = place?.Latitude;
   const lng = place?.Longitude;
   useEffect(() => {
-    if (lat !== undefined && lng !== undefined) map.flyTo([lat, lng], 14);
+    if (lat !== undefined && lng !== undefined) map.flyTo([lat, lng]);
   }, [lat, lng, map]);
   return null;
 };
@@ -100,8 +100,8 @@ const App = () => {
     setSelectedId(id);
     if (editingId !== id) setEditingId(null);
     const marker = markerRefs.current[id];
-    if (marker && clusterRef.current) {
-      clusterRef.current.zoomToShowLayer(marker, () => marker.openPopup());
+    if (marker && clusterRef.current) { //
+      clusterRef.current.zoomToShowLayer(marker, () => marker.openPopup());//
     }
   };
 
@@ -216,7 +216,7 @@ const App = () => {
         />
         <FlyTo place={places.find((p) => p.ID === selectedId)} />
           
-        <MarkerClusterGroup ref={clusterRef} chunkedLoading maxClusterRadius={40} disableClusteringAtZoom={16}>
+        <MarkerClusterGroup ref={clusterRef} chunkedLoading maxClusterRadius={40} disableClusteringAtZoom={16} spiderfyOnMaxZoom={false}>
           {places.map((p) => (
             <Marker
               key={p.ID}
