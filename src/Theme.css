@@ -176,8 +176,8 @@
 }
 
 [data-bs-theme="light"] .list-group {
-  --bs-list-group-active-bg: #fdc100;
-  --bs-list-group-active-border-color: #fdc100;
+  --bs-list-group-active-bg: #ce9e00;
+  --bs-list-group-active-border-color: #ce9e00;
   --bs-list-group-active-color: #fff;
 }
 
