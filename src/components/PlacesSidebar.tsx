@@ -140,9 +140,7 @@ export const PlacesSidebar = ({
                 action={!isEditing}
                 active={isSelected && !isEditing}
                 onClick={() => !isEditing && handleItemClick(p.ID)}
-                className={`py-2 px-3 {
-                    isOwned ? 'border-start border-4 border-primary' : ''
-                  }`}
+                className={`py-2 px-3`}
               >
                 {isEditing && user ? (
                   <EditPlaceForm
