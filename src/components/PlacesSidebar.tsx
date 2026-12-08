@@ -4,6 +4,7 @@ import type { Place, User } from '../types';
 import { EditPlaceForm } from './EditPlaceForm';
 import { DeletePlaceButton } from './DeletePlaceButton';
 import { PlacesFilter } from './PlacesFilter';
+import Image from "react-bootstrap/Image";
 
 type PlacesSidebarProps = {
   show: boolean;
@@ -79,7 +80,7 @@ export const PlacesSidebar = ({
     >
       <Offcanvas.Header closeButton className="border-bottom">
         <Offcanvas.Title className="fw-bold d-flex align-items-center gap-2 places-title ">
-          <i className="bi bi-geo-alt-fill text-primary" />
+          <Image src="/placesapp_favicon.png" style={{ width: "1.5em", height: "1.5em", verticalAlign: "-0.125em" }}/>
           Places
           <Badge bg="secondary" pill className="fw-normal fs-6">
             {hasActiveFilters ? `${places.length} / ${totalPlacesCount}` : places.length}
