@@ -156,9 +156,10 @@ export const PlacesSidebar = ({
                       <small className={isSelected ? 'opacity-75' : 'text-body-secondary'}>
                         {p.Latitude.toFixed(4)}, {p.Longitude.toFixed(4)}
                       </small>
+
                     </div>
 
-                   {isOwned && isSelected && user && (
+                   {isOwned && user && (
                         <div className="d-flex gap-1 flex-shrink-0">
                           <Button
                             variant={isSelected ? 'light' : 'outline-secondary'}
