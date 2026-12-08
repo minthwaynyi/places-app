@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from 'react';
 import { Modal, Form, Button, InputGroup, Row, Col, Alert } from 'react-bootstrap';
 import type { Place, User } from '../types';
+import Image from "react-bootstrap/Image";
 
 type AddPlaceModalProps = {
   show: boolean;
@@ -137,7 +138,7 @@ export const AddPlaceModal = ({
     <Modal show={show} onHide={handleClose} centered>
       <Modal.Header closeButton>
         <Modal.Title className="d-flex align-items-center gap-2">
-          <i className="bi bi-geo-alt-fill text-primary" />
+          <Image src="/placesapp_favicon.png" style={{ width: "1.5em", height: "1.5em", verticalAlign: "-0.125em" }}/>
           Add a New Place
         </Modal.Title>
       </Modal.Header>
