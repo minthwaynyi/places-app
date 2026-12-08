@@ -150,6 +150,7 @@ export const AddPlaceModal = ({
             <Form.Label>Street Address (optional lookup)</Form.Label>
             <InputGroup>
               <Form.Control
+                className='rounded-pill'
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
@@ -162,6 +163,7 @@ export const AddPlaceModal = ({
                 }}
               />
               <Button
+                className='rounded-pill ms-2'
                 type="button"
                 variant="outline-secondary"
                 onClick={handleAddressSearch}
@@ -176,6 +178,7 @@ export const AddPlaceModal = ({
           <Form.Group className="mb-3" controlId="placeName">
             <Form.Label>Place Name</Form.Label>
             <Form.Control
+              className="rounded-pill"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -189,8 +192,9 @@ export const AddPlaceModal = ({
           <div className="d-flex justify-content-between align-items-center mb-2">
             <span className="form-label mb-0">Coordinates</span>
             <Button
+              className="rounded-pill"
               type="button"
-              variant="outline-primary"
+              variant="primary"
               size="sm"
               onClick={onStartMapPick}
             >
@@ -204,6 +208,7 @@ export const AddPlaceModal = ({
               <Form.Group controlId="placeLatitude">
                 <Form.Label className="small text-body-secondary">Latitude</Form.Label>
                 <Form.Control
+                  className="rounded-pill"
                   type="number"
                   step="any"
                   value={latitude}
@@ -223,6 +228,7 @@ export const AddPlaceModal = ({
               <Form.Group controlId="placeLongitude">
                 <Form.Label className="small text-body-secondary">Longitude</Form.Label>
                 <Form.Control
+                  className="rounded-pill"
                   type="number"
                   step="any"
                   value={longitude}
@@ -241,10 +247,10 @@ export const AddPlaceModal = ({
         </Modal.Body>
 
         <Modal.Footer>
-          <Button type="button" variant="outline-secondary" onClick={handleClose}>
+          <Button className="rounded-pill" type="button" variant="outline-secondary" onClick={handleClose}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" disabled={submitting}>
+          <Button  className="rounded-pill" type="submit" variant="primary" disabled={submitting}>
             {submitting ? 'Adding...' : 'Add Place'}
           </Button>
         </Modal.Footer>

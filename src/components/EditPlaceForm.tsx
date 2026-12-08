@@ -52,15 +52,16 @@ export const EditPlaceForm = ({
     <Form onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()}>
       <InputGroup size="sm">
         <Form.Control
+          className='rounded-pill'
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoFocus
           required
         />
-        <Button type="submit" variant="success" title="Save">
+        <Button  className='rounded-pill save-place' type="submit" variant="success" title="Save">
           <i className="bi bi-check-lg" />
         </Button>
-        <Button type="button" variant="outline-secondary" onClick={onCancel} title="Cancel">
+        <Button className='rounded-pill' type="button" variant="outline-secondary" onClick={onCancel} title="Cancel">
           <i className="bi bi-x-lg" />
         </Button>
       </InputGroup>
