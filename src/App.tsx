@@ -47,6 +47,9 @@ const FlyTo = ({ place }: { place?: Place }) => {
 
 const App = () => {
   const [places, setPlaces] = useState<Place[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [nameFilter, setNameFilter] = useState('');
+  const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
   const markerRefs = useRef<Record<number, LeafletMarker | null>>({});
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -71,16 +74,22 @@ const App = () => {
   };
 
   useEffect(() => {
-    const getAllPlaces = async () => {
+    const fetchInitialData = async () => {
       try {
-        const res = await fetch(import.meta.env.VITE_SERVER_URL + '/api/places');
-        if (!res.ok) throw new Error(`Server responded with ${res.status}`);
-        setPlaces(await res.json());
+        const [placesRes, usersRes] = await Promise.all([
+          fetch(import.meta.env.VITE_SERVER_URL + '/api/places'),
+          fetch(import.meta.env.VITE_SERVER_URL + '/api/users'),
+        ]);
+        if (!placesRes.ok || !usersRes.ok) {
+          throw new Error('Failed to fetch initial data');
+        }
+        setPlaces(await placesRes.json());
+        setUsers(await usersRes.json());
       } catch (err) {
-        console.error('Failed to load places:', err);
+        console.error('Failed to load initial data:', err);
       }
     };
-    getAllPlaces();
+    fetchInitialData();
   }, []);
 
   const handleAuthSuccess = (loggedInUser: User) => {
@@ -113,6 +122,18 @@ const App = () => {
   const handlePlaceDeleted = (id: number) => {
     setPlaces((prev) => prev.filter((p) => p.ID !== id));
     if (selectedId === id) setSelectedId(null);
+  };
+
+  const filteredPlaces = places.filter((p) => {
+    const matchesName = p.Name.toLowerCase().includes(nameFilter.trim().toLowerCase());
+    const matchesOwner =
+      selectedUserIds.length === 0 || selectedUserIds.includes(p.UserID);
+    return matchesName && matchesOwner;
+  });
+  
+  const handleResetFilters = () => {
+    setNameFilter('');
+    setSelectedUserIds([]);
   };
 
   return (
@@ -157,7 +178,14 @@ const App = () => {
       <PlacesSidebar
         show={showSidebar}
         onHide={() => setShowSidebar(false)}
-        places={places}
+        places={filteredPlaces}
+        totalPlacesCount={places.length}
+        users={users}
+        nameFilter={nameFilter}
+        selectedUserIds={selectedUserIds}
+        onNameFilterChange={setNameFilter}
+        onSelectedUserIdsChange={setSelectedUserIds}
+        onResetFilters={handleResetFilters}
         user={user}
         selectedId={selectedId}
         editingId={editingId}
@@ -217,7 +245,7 @@ const App = () => {
         <FlyTo place={places.find((p) => p.ID === selectedId)} />
           
         <MarkerClusterGroup ref={clusterRef} chunkedLoading maxClusterRadius={40} disableClusteringAtZoom={16} spiderfyOnMaxZoom={false}>
-          {places.map((p) => (
+          {filteredPlaces.map((p) => (
             <Marker
               key={p.ID}
               position={[p.Latitude, p.Longitude]}

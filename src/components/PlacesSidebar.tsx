@@ -3,11 +3,19 @@ import { Offcanvas, Button, ListGroup, Badge } from 'react-bootstrap';
 import type { Place, User } from '../types';
 import { EditPlaceForm } from './EditPlaceForm';
 import { DeletePlaceButton } from './DeletePlaceButton';
+import { PlacesFilter } from './PlacesFilter';
 
 type PlacesSidebarProps = {
   show: boolean;
   onHide: () => void;
   places: Place[];
+  totalPlacesCount: number;
+  users: User[];
+  nameFilter: string;
+  selectedUserIds: number[];
+  onNameFilterChange: (value: string) => void;
+  onSelectedUserIdsChange: (ids: number[]) => void;
+  onResetFilters: () => void;
   user: User | null;
   selectedId: number | null;
   editingId: number | null;
@@ -24,6 +32,13 @@ export const PlacesSidebar = ({
   show,
   onHide,
   places,
+  totalPlacesCount,
+  users,
+  nameFilter,
+  selectedUserIds,
+  onNameFilterChange,
+  onSelectedUserIdsChange,
+  onResetFilters,
   user,
   selectedId,
   editingId,
@@ -43,6 +58,8 @@ export const PlacesSidebar = ({
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  const hasActiveFilters = nameFilter.trim() !== '' || selectedUserIds.length > 0;
 
   const handleItemClick = (id: number) => {
     onSelect(id);
@@ -65,12 +82,22 @@ export const PlacesSidebar = ({
           <i className="bi bi-geo-alt-fill text-primary" />
           Places
           <Badge bg="secondary" pill className="fw-normal fs-6">
-            {places.length}
+            {hasActiveFilters ? `${places.length} / ${totalPlacesCount}` : places.length}
           </Badge>
         </Offcanvas.Title>
       </Offcanvas.Header>
 
       <Offcanvas.Body className="d-flex flex-column gap-3">
+        <PlacesFilter
+          users={users}
+          nameFilter={nameFilter}
+          selectedUserIds={selectedUserIds}
+          onNameFilterChange={onNameFilterChange}
+          onSelectedUserIdsChange={onSelectedUserIdsChange}
+          onReset={onResetFilters}
+        />
+
+        {/* Add / Login CTA */}
         {user && user.Token ? (
           <Button
             variant="primary"
@@ -94,11 +121,17 @@ export const PlacesSidebar = ({
           </Button>
         )}
 
-        <ListGroup variant="flush" className="border-top">
-          {places.map((p) => {
-            const isOwned = Boolean(user && p.UserID === user.ID);
-            const isSelected = p.ID === selectedId;
-            const isEditing = Boolean(user && editingId === p.ID);
+        {/* Places List */}
+        {places.length === 0 ? (
+          <div className="text-center text-body-secondary small py-4 border-top">
+            No places match the current filters.
+          </div>
+        ) : (
+          <ListGroup variant="flush" className="border-top">
+            {places.map((p) => {
+              const isOwned = Boolean(user && p.UserID === user.ID);
+              const isSelected = p.ID === selectedId;
+              const isEditing = Boolean(user && editingId === p.ID);
 
             return (
               <ListGroup.Item
@@ -106,7 +139,9 @@ export const PlacesSidebar = ({
                 action={!isEditing}
                 active={isSelected && !isEditing}
                 onClick={() => !isEditing && handleItemClick(p.ID)}
-                className={`py-2 px-3`}
+                className={`py-2 px-3 {
+                    isOwned ? 'border-start border-4 border-primary' : ''
+                  }`}
               >
                 {isEditing && user ? (
                   <EditPlaceForm
@@ -118,40 +153,41 @@ export const PlacesSidebar = ({
                 ) : (
                   <div className="d-flex justify-content-between align-items-center gap-2">
                     <div className="text-truncate">
-                      <div className={'fw-medium'}>{p.Name}</div>
+                      <div className={ 'fw-bold'}>{p.Name}</div>
                       <small className={isSelected ? 'opacity-75' : 'text-body-secondary'}>
                         {p.Latitude.toFixed(4)}, {p.Longitude.toFixed(4)}
                       </small>
                     </div>
 
-                    {isOwned && isSelected && user && (
-                      <div className="d-flex gap-1 flex-shrink-0">
-                        <Button
-                          variant={isSelected ? 'light' : 'outline-secondary'}
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onStartEdit(p.ID);
-                          }}
-                          aria-label="Edit place"
-                          title="Edit"
-                          className='rounded-pill edit-place'
-                        >
-                          <i className="bi bi-pencil" />
-                        </Button>
-                        <DeletePlaceButton
-                          placeId={p.ID}
-                          user={user}
-                          onDeleted={onPlaceDeleted}
+                   {isOwned && isSelected && user && (
+                        <div className="d-flex gap-1 flex-shrink-0">
+                          <Button
+                            variant={isSelected ? 'light' : 'outline-secondary'}
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onStartEdit(p.ID);
+                            }}
+                            aria-label="Edit place"
+                            title="Edit"
+                            className="rounded-pill edit-place"
+                          >
+                            <i className="bi bi-pencil" />
+                          </Button>
+                          <DeletePlaceButton
+                            placeId={p.ID}
+                            user={user}
+                            onDeleted={onPlaceDeleted}
                         />
                       </div>
-                    )}
-                  </div>
-                )}
-              </ListGroup.Item>
-            );
-          })}
-        </ListGroup>
+                      )}
+                    </div>
+                  )}
+                </ListGroup.Item>
+              );
+            })}
+          </ListGroup>
+        )}
       </Offcanvas.Body>
     </Offcanvas>
   );
