@@ -36,6 +36,7 @@ export const DeletePlaceButton = ({
     <Button
       variant="outline-danger"
       size="sm"
+      className='rounded-pill'
       onClick={handleClick}
       aria-label="Delete place"
       title="Delete"

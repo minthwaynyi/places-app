@@ -38,7 +38,7 @@ export const FloatingHeader = ({
 
       {user ? (
         <Button
-          variant="outline-danger"
+          variant="outline-success"
           className="rounded-pill d-flex align-items-center gap-2 px-3"
           style={{ height: '40px' }}
           onClick={onLogout}
@@ -51,7 +51,7 @@ export const FloatingHeader = ({
       ) : (
         <Button
           variant="primary"
-          className="rounded-circle d-flex align-items-center justify-content-center"
+          className="rounded-pill d-flex align-items-center justify-content-center"
           style={{ width: '40px', height: '40px' }}
           onClick={onOpenAuth}
           aria-label="Log in or sign up"

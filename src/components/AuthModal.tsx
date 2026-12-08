@@ -99,6 +99,7 @@ export const AuthModal = ({ show, onHide, onAuthSuccess }: AuthModalProps) => {
           <Form.Group className="mb-3" controlId="authUsername">
             <Form.Label>Username</Form.Label>
             <Form.Control
+              className='rounded-pill'
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -111,6 +112,7 @@ export const AuthModal = ({ show, onHide, onAuthSuccess }: AuthModalProps) => {
           <Form.Group className="mb-3" controlId="authPassword">
             <Form.Label>Password</Form.Label>
             <Form.Control
+              className='rounded-pill'
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -119,7 +121,7 @@ export const AuthModal = ({ show, onHide, onAuthSuccess }: AuthModalProps) => {
             />
           </Form.Group>
 
-          <Button type="submit" variant="primary" className="w-100" disabled={loading}>
+          <Button  type="submit" variant="primary" className="w-100 rounded-pill" disabled={loading}>
             {loading
               ? mode === 'login'
                 ? 'Logging in...'

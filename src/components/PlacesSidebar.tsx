@@ -78,7 +78,7 @@ export const PlacesSidebar = ({
       className="places-offcanvas shadow"
     >
       <Offcanvas.Header closeButton className="border-bottom">
-        <Offcanvas.Title className="fw-bold d-flex align-items-center gap-2">
+        <Offcanvas.Title className="fw-bold d-flex align-items-center gap-2 places-title ">
           <i className="bi bi-geo-alt-fill text-primary" />
           Places
           <Badge bg="secondary" pill className="fw-normal fs-6">
@@ -101,7 +101,7 @@ export const PlacesSidebar = ({
         {user && user.Token ? (
           <Button
             variant="primary"
-            className="w-100 d-flex align-items-center justify-content-center gap-2"
+            className="w-100 d-flex align-items-center justify-content-center gap-2 rounded-pill"
             onClick={() => {
               if (isMobile) onHide();
               onOpenAddModal();
@@ -113,7 +113,7 @@ export const PlacesSidebar = ({
         ) : (
           <Button
             variant="outline-primary"
-            className="w-100 d-flex align-items-center justify-content-center gap-2"
+            className="w-100 d-flex align-items-center justify-content-center gap-2 rounded-pill"
             onClick={onOpenAuthModal}
           >
             <i className="bi bi-person-fill" />
@@ -133,33 +133,33 @@ export const PlacesSidebar = ({
               const isSelected = p.ID === selectedId;
               const isEditing = Boolean(user && editingId === p.ID);
 
-              return (
-                <ListGroup.Item
-                  key={p.ID}
-                  action={!isEditing}
-                  active={isSelected && !isEditing}
-                  onClick={() => !isEditing && handleItemClick(p.ID)}
-                  className={`py-2 px-3 ${
+            return (
+              <ListGroup.Item
+                key={p.ID}
+                action={!isEditing}
+                active={isSelected && !isEditing}
+                onClick={() => !isEditing && handleItemClick(p.ID)}
+                className={`py-2 px-3 {
                     isOwned ? 'border-start border-4 border-primary' : ''
                   }`}
-                >
-                  {isEditing && user ? (
-                    <EditPlaceForm
-                      place={p}
-                      user={user}
-                      onSaved={onPlaceSaved}
-                      onCancel={onCancelEdit}
-                    />
-                  ) : (
-                    <div className="d-flex justify-content-between align-items-center gap-2">
-                      <div className="text-truncate">
-                        <div className={isOwned ? 'fw-bold' : 'fw-medium'}>{p.Name}</div>
-                        <small className={isSelected ? 'text-white-50' : 'text-body-secondary'}>
-                          {p.Latitude.toFixed(4)}, {p.Longitude.toFixed(4)}
-                        </small>
-                      </div>
+              >
+                {isEditing && user ? (
+                  <EditPlaceForm
+                    place={p}
+                    user={user}
+                    onSaved={onPlaceSaved}
+                    onCancel={onCancelEdit}
+                  />
+                ) : (
+                  <div className="d-flex justify-content-between align-items-center gap-2">
+                    <div className="text-truncate">
+                      <div className={ 'fw-bold'}>{p.Name}</div>
+                      <small className={isSelected ? 'opacity-75' : 'text-body-secondary'}>
+                        {p.Latitude.toFixed(4)}, {p.Longitude.toFixed(4)}
+                      </small>
+                    </div>
 
-                      {isOwned && isSelected && user && (
+                   {isOwned && isSelected && user && (
                         <div className="d-flex gap-1 flex-shrink-0">
                           <Button
                             variant={isSelected ? 'light' : 'outline-secondary'}
@@ -170,6 +170,7 @@ export const PlacesSidebar = ({
                             }}
                             aria-label="Edit place"
                             title="Edit"
+                            className="rounded-pill edit-place"
                           >
                             <i className="bi bi-pencil" />
                           </Button>
@@ -177,8 +178,8 @@ export const PlacesSidebar = ({
                             placeId={p.ID}
                             user={user}
                             onDeleted={onPlaceDeleted}
-                          />
-                        </div>
+                        />
+                      </div>
                       )}
                     </div>
                   )}
