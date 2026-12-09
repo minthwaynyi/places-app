@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef} from 'react';
 import { Offcanvas, Button, ListGroup, Badge } from 'react-bootstrap';
 import type { Place, User } from '../types';
 import { EditPlaceForm } from './EditPlaceForm';
@@ -68,6 +68,14 @@ export const PlacesSidebar = ({
       onHide();
     }
   };
+  const selectedItemRef = useRef<HTMLAnchorElement>(null);
+
+    useEffect(() => {
+        selectedItemRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest',
+        });
+    }, [selectedId]);
 
   return (
     <Offcanvas
@@ -141,6 +149,7 @@ export const PlacesSidebar = ({
                 active={isSelected && !isEditing}
                 onClick={() => !isEditing && handleItemClick(p.ID)}
                 className={`py-2 px-3`}
+                ref={isSelected? selectedItemRef : null}
               >
                 {isEditing && user ? (
                   <EditPlaceForm
